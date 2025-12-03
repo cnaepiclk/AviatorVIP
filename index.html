@@ -1,0 +1,235 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Aviator Signal Generator VIP</title>
+    <style>
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background-color: #121212;
+            color: #ffffff;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            padding: 20px;
+            margin: 0;
+        }
+
+        .container {
+            background-color: #1e1e1e;
+            padding: 25px;
+            border-radius: 12px;
+            box-shadow: 0 0 20px rgba(0, 255, 0, 0.2);
+            width: 100%;
+            max-width: 500px;
+            border: 1px solid #333;
+        }
+
+        h2 {
+            text-align: center;
+            color: #00ff88;
+            margin-bottom: 5px;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+        }
+
+        p.subtitle {
+            text-align: center;
+            color: #888;
+            font-size: 0.9em;
+            margin-bottom: 20px;
+        }
+
+        .input-group {
+            margin-bottom: 20px;
+            display: flex;
+            flex-direction: column;
+        }
+
+        label {
+            margin-bottom: 8px;
+            font-weight: bold;
+            color: #ddd;
+        }
+
+        input[type="time"] {
+            padding: 12px;
+            border-radius: 6px;
+            border: 1px solid #444;
+            background-color: #2a2a2a;
+            color: #fff;
+            font-size: 1.2em;
+            text-align: center;
+            outline: none;
+        }
+
+        input[type="time"]:focus {
+            border-color: #00ff88;
+        }
+
+        button {
+            width: 100%;
+            padding: 15px;
+            background: linear-gradient(45deg, #00b09b, #96c93d);
+            border: none;
+            border-radius: 6px;
+            color: white;
+            font-size: 1.1em;
+            font-weight: bold;
+            cursor: pointer;
+            transition: transform 0.2s;
+            text-transform: uppercase;
+        }
+
+        button:active {
+            transform: scale(0.98);
+        }
+
+        table {
+            width: 100%;
+            margin-top: 25px;
+            border-collapse: collapse;
+            font-size: 0.95em;
+        }
+
+        th, td {
+            border: 1px solid #444;
+            padding: 10px;
+            text-align: center;
+        }
+
+        th {
+            background-color: #333;
+            color: #00ff88;
+        }
+
+        /* Signal Column Styling */
+        td.signal-col {
+            color: #ff00de;
+            font-weight: bold;
+        }
+
+        /* Win Column Styling like Excel */
+        td.win-col {
+            background-color: #ffff00;
+            color: #000;
+            font-weight: bold;
+        }
+
+        tr:nth-child(even) {
+            background-color: #252525;
+        }
+
+        .footer {
+            margin-top: 20px;
+            font-size: 0.8em;
+            color: #555;
+            text-align: center;
+        }
+    </style>
+</head>
+<body>
+
+    <div class="container">
+        <h2>Aviator Predictor VIP</h2>
+        <p class="subtitle">Enter the time of the last 10x+ Odd</p>
+
+        <div class="input-group">
+            <label for="baseTime">Last Big Odd Time (HH:MM:SS)</label>
+            <input type="time" id="baseTime" step="1" required>
+        </div>
+
+        <button onclick="generateSignals()">Generate 20 Signals</button>
+
+        <div id="resultArea" style="display:none;">
+            <table id="signalTable">
+                <thead>
+                    <tr>
+                        <th>#</th>
+                        <th>Start Time</th>
+                        <th>Signal (Win)</th>
+                        <th>Result</th>
+                    </tr>
+                </thead>
+                <tbody id="tableBody">
+                    <!-- Rows will be added here -->
+                </tbody>
+            </table>
+        </div>
+    </div>
+
+    <div class="footer">
+        Logic based on time arithmetic progression.<br>
+        Use for analysis purposes only.
+    </div>
+
+    <script>
+        function generateSignals() {
+            const inputTime = document.getElementById('baseTime').value;
+            
+            if (!inputTime) {
+                alert("Please enter a valid time first!");
+                return;
+            }
+
+            const tbody = document.getElementById('tableBody');
+            tbody.innerHTML = ""; // Clear previous results
+            document.getElementById('resultArea').style.display = 'block';
+
+            // Parse the input time
+            let [hours, minutes, seconds] = inputTime.split(':').map(Number);
+            
+            // Handle cases where seconds might be missing in some browsers
+            if (isNaN(seconds)) seconds = 0;
+
+            // Create a date object for calculation (Date doesn't matter, only time)
+            let currentTime = new Date();
+            currentTime.setHours(hours, minutes, seconds, 0);
+
+            // LOGIC SETTINGS BASED ON SCREENSHOT
+            // The gap between rounds in the sheet (e.g., 19:09:48 to 19:11:40) is 1 min 52 sec
+            const ROUND_GAP_SECONDS = 112; 
+            
+            // The gap between Start Time and Signal Time is approx 25 seconds
+            const SIGNAL_DELAY_SECONDS = 25;
+
+            for (let i = 1; i <= 20; i++) {
+                // 1. Calculate Start Time for this row
+                // Add the gap to the previous time
+                currentTime.setSeconds(currentTime.getSeconds() + ROUND_GAP_SECONDS);
+                
+                // Format Start Time
+                let startStr = formatTime(currentTime);
+
+                // 2. Calculate Signal Time (Win Time)
+                // Create a temporary time object for the signal
+                let signalTime = new Date(currentTime);
+                signalTime.setSeconds(signalTime.getSeconds() + SIGNAL_DELAY_SECONDS);
+                
+                // Format Signal Time
+                let signalStr = formatTime(signalTime);
+
+                // Create Table Row
+                let row = `
+                    <tr>
+                        <td>${i}</td>
+                        <td style="color:#00ffff">${startStr}</td>
+                        <td class="signal-col">${signalStr}</td>
+                        <td class="win-col">WAIT</td>
+                    </tr>
+                `;
+                tbody.innerHTML += row;
+            }
+        }
+
+        function formatTime(dateObj) {
+            let h = dateObj.getHours().toString().padStart(2, '0');
+            let m = dateObj.getMinutes().toString().padStart(2, '0');
+            let s = dateObj.getSeconds().toString().padStart(2, '0');
+            return `${h}:${m}:${s}`;
+        }
+    </script>
+
+</body>
+</html>
